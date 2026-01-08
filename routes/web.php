@@ -1,0 +1,56 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+
+use App\Http\Controllers\User\UserEventsController ;
+use App\Http\Controllers\User\OrdersController;
+use App\Http\Controllers\Admin\EventController;
+
+
+
+
+Route::get('/', function () {
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+
+    // Route::get('/user/dashboard', function () {
+    //     return view('user.dashboard');
+    // })->name('user.dashboard');
+
+
+     Route::middleware('admin')->group(function () {
+        Route::get('/admin/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('admin.dashboard');
+    });
+   
+    Route::get('/events', [UserEventsController::class, 'index'])->name('user.dashboard');
+    Route::get('/events/{id}', [UserEventsController::class, 'show'])->name('user.events.show');
+    Route::post('/orders/{eventId}', [USerEventsController::class, 'storeOrder'])->name('user.orders.store');
+    
+    Route::get('/orders', [OrdersController::class, 'index'])->name('user.orders.index');
+
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('events', EventController::class);
+
+
+    
+    });
+    
+// Route::middleware('auth')->group(function () {
+   
+// });
+
+require __DIR__.'/auth.php';
